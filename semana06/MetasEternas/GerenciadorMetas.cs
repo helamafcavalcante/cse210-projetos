@@ -2,49 +2,49 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-public class GoalManager
+public class GerenciadorMetas
 {
-    private List<Goal> _goals = new List<Goal>();
-    private int _score;
+    private List<Meta> _metas = new List<Meta>();
+    private int _pontuacao;
 
-    public GoalManager()
+    public GerenciadorMetas()
     {
-        _goals.Add(new EternalGoal(
+        _metas.Add(new MetaEterna(
             "Ir para a academia",
             "Treinar na academia",
             200));
 
-        _goals.Add(new EternalGoal(
+        _metas.Add(new MetaEterna(
             "Ler as escrituras",
             "Dedicar tempo para ler as escrituras",
             200));
 
-        _goals.Add(new EternalGoal(
+        _metas.Add(new MetaEterna(
             "Estudar",
             "Dedicar tempo aos estudos",
             200));
 
-        _goals.Add(new SimpleGoal(
+        _metas.Add(new MetaSimples(
             "Participar de uma maratona",
             "Participar de uma maratona completa",
             500));
 
-        _goals.Add(new SimpleGoal(
+        _metas.Add(new MetaSimples(
             "Viajar internacionalmente",
             "Realizar uma viagem internacional",
             500));
 
-        _goals.Add(new SimpleGoal(
+        _metas.Add(new MetaSimples(
             "Se formar na faculdade",
             "Concluir o curso e receber o diploma",
             500));
     }
 
-    public void Start()
+    public void Iniciar()
     {
-        bool running = true;
+        bool executando = true;
 
-        while (running)
+        while (executando)
         {
             Console.WriteLine();
             Console.WriteLine("Menu de Metas:");
@@ -63,26 +63,26 @@ public class GoalManager
             switch (choice)
             {
                 case "1":
-                    CreateGoal();
+                    CriarMeta();
                     break;
                 case "2":
-                    ListGoals();
+                    ListarMetas();
                     break;
                 case "3":
-                    RecordEvent();
+                    RegistrarEvento();
                     break;
                 case "4":
-                    Console.WriteLine($"Voce tem {_score} pontos.");
-                    Console.WriteLine($"Nivel atual: {_score / 1000 + 1}");
+                    Console.WriteLine($"Voce tem {_pontuacao} pontos.");
+                    Console.WriteLine($"Nivel atual: {_pontuacao / 1000 + 1}");
                     break;
                 case "5":
-                    SaveGoals();
+                    SalvarMetas();
                     break;
                 case "6":
-                    LoadGoals();
+                    CarregarMetas();
                     break;
                 case "7":
-                    running = false;
+                    executando = false;
                     break;
                 default:
                     Console.WriteLine("Opcao invalida.");
@@ -91,7 +91,7 @@ public class GoalManager
         }
     }
 
-    private void CreateGoal()
+    private void CriarMeta()
     {
         Console.WriteLine("Tipos de metas:");
         Console.WriteLine("  1. Meta simples");
@@ -99,7 +99,7 @@ public class GoalManager
         Console.WriteLine("  3. Meta de lista de tarefas");
         Console.Write("Qual tipo voce deseja criar? ");
 
-        string goalType = Console.ReadLine();
+        string tipoMeta = Console.ReadLine();
         Console.Write("Qual o nome da meta? ");
         string name = Console.ReadLine();
         Console.Write("Qual a descricao da meta? ");
@@ -107,21 +107,21 @@ public class GoalManager
         Console.Write("Quantos pontos ela vale? ");
         int points = ReadInt();
 
-        if (goalType == "1")
+        if (tipoMeta == "1")
         {
-            _goals.Add(new SimpleGoal(name, description, points));
+            _metas.Add(new MetaSimples(name, description, points));
         }
-        else if (goalType == "2")
+        else if (tipoMeta == "2")
         {
-            _goals.Add(new EternalGoal(name, description, points));
+            _metas.Add(new MetaEterna(name, description, points));
         }
-        else if (goalType == "3")
+        else if (tipoMeta == "3")
         {
             Console.Write("Quantas vezes ela precisa ser concluida? ");
             int target = ReadInt();
             Console.Write("Qual sera o bonus ao concluir? ");
             int bonus = ReadInt();
-            _goals.Add(new ChecklistGoal(name, description, points, target, bonus));
+            _metas.Add(new MetaListaVerificacao(name, description, points, target, bonus));
         }
         else
         {
@@ -129,19 +129,19 @@ public class GoalManager
         }
     }
 
-    private void ListGoals()
+    private void ListarMetas()
     {
         Console.WriteLine("Estas sao suas metas:");
-        for (int i = 0; i < _goals.Count; i++)
+        for (int i = 0; i < _metas.Count; i++)
         {
-            Console.WriteLine($"{i + 1}. {_goals[i].GetDetailsString()}");
+            Console.WriteLine($"{i + 1}. {_metas[i].ObterDetalhes()}");
         }
     }
 
-    private void RecordEvent()
+    private void RegistrarEvento()
     {
-        ListGoals();
-        if (_goals.Count == 0)
+        ListarMetas();
+        if (_metas.Count == 0)
         {
             Console.WriteLine("Nao existem metas para registrar.");
             return;
@@ -150,52 +150,52 @@ public class GoalManager
         Console.Write("Qual meta voce concluiu? ");
         int index = ReadInt() - 1;
 
-        if (index < 0 || index >= _goals.Count)
+        if (index < 0 || index >= _metas.Count)
         {
             Console.WriteLine("Numero de meta invalido.");
             return;
         }
 
-        int pointsEarned = _goals[index].RecordEvent();
-        if (pointsEarned == 0)
+        int pontosGanhos = _metas[index].RegistrarEvento();
+        if (pontosGanhos == 0)
         {
             Console.WriteLine("Esta meta ja esta concluida.");
             return;
         }
 
-        int previousLevel = _score / 1000 + 1;
-        _score += pointsEarned;
-        int currentLevel = _score / 1000 + 1;
+        int nivelAnterior = _pontuacao / 1000 + 1;
+        _pontuacao += pontosGanhos;
+        int nivelAtual = _pontuacao / 1000 + 1;
 
-        Console.WriteLine($"Parabens! Voce ganhou {pointsEarned} pontos!");
-        Console.WriteLine($"Voce agora tem {_score} pontos.");
+        Console.WriteLine($"Parabens! Voce ganhou {pontosGanhos} pontos!");
+        Console.WriteLine($"Voce agora tem {_pontuacao} pontos.");
 
-        if (currentLevel > previousLevel)
+        if (nivelAtual > nivelAnterior)
         {
             Console.WriteLine("********************************");
-            Console.WriteLine($"Nivel {currentLevel} alcancado!");
+            Console.WriteLine($"Nivel {nivelAtual} alcancado!");
             Console.WriteLine("********************************");
         }
     }
 
-    private void SaveGoals()
+    private void SalvarMetas()
     {
         Console.Write("Qual o nome do arquivo? ");
         string filename = Console.ReadLine();
 
         using (StreamWriter writer = new StreamWriter(filename))
         {
-            writer.WriteLine(_score);
-            foreach (Goal goal in _goals)
+            writer.WriteLine(_pontuacao);
+            foreach (Meta meta in _metas)
             {
-                writer.WriteLine(goal.GetStringRepresentation());
+                writer.WriteLine(meta.ObterRepresentacaoTexto());
             }
         }
 
         Console.WriteLine("Metas salvas com sucesso.");
     }
 
-    private void LoadGoals()
+    private void CarregarMetas()
     {
         Console.Write("Qual o nome do arquivo? ");
         string filename = Console.ReadLine();
@@ -207,26 +207,26 @@ public class GoalManager
         }
 
         string[] lines = File.ReadAllLines(filename);
-        _goals = new List<Goal>();
-        _score = int.Parse(lines[0]);
+        _metas = new List<Meta>();
+        _pontuacao = int.Parse(lines[0]);
 
         for (int i = 1; i < lines.Length; i++)
         {
             string[] parts = lines[i].Split(":");
             string type = parts[0];
 
-            if (type == "SimpleGoal")
+            if (type == "MetaSimples")
             {
-                _goals.Add(new SimpleGoal(parts[1], parts[2], int.Parse(parts[3]),
+                _metas.Add(new MetaSimples(parts[1], parts[2], int.Parse(parts[3]),
                     bool.Parse(parts[4])));
             }
-            else if (type == "EternalGoal")
+            else if (type == "MetaEterna")
             {
-                _goals.Add(new EternalGoal(parts[1], parts[2], int.Parse(parts[3])));
+                _metas.Add(new MetaEterna(parts[1], parts[2], int.Parse(parts[3])));
             }
-            else if (type == "ChecklistGoal")
+            else if (type == "MetaListaVerificacao")
             {
-                _goals.Add(new ChecklistGoal(parts[1], parts[2], int.Parse(parts[3]),
+                _metas.Add(new MetaListaVerificacao(parts[1], parts[2], int.Parse(parts[3]),
                     int.Parse(parts[5]), int.Parse(parts[4]), int.Parse(parts[6])));
             }
         }
