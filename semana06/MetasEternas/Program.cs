@@ -1,9 +1,11 @@
-using System;
+// Criatividade: o programa inclui níveis a cada 1.000 pontos e animações
+// curtas de comemoração quando uma meta é concluída.
 
 class Program
 {
     static void Main(string[] args)
     {
-        Console.WriteLine("Olá, Mundo! Este é o Projeto MetasEternas.");
+        GoalManager manager = new GoalManager();
+        manager.Start();
     }
 }
